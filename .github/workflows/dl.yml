@@ -1,0 +1,38 @@
+name: Download APK from APKMirror
+
+on:
+  workflow_dispatch:
+    inputs:
+      org:
+        description: 'Organization (e.g., google-inc)'
+        required: true
+        default: 'google-inc'
+      repo:
+        description: 'Repository (e.g., youtube)'
+        required: true
+        default: 'youtube'
+
+jobs:
+  download-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout the code
+        uses: actions/checkout@v6
+
+      - name: Install apkmirror-downloader
+        run: npm install apkmirror-downloader
+
+      - name: Download APK
+        run: |
+          node -e "require('apkmirror-downloader').APKMirrorDownloader.download({
+            org: '${{ github.event.inputs.org }}',
+            repo: '${{ github.event.inputs.repo }}',
+            outDir: './downloads'
+          })"
+
+      - name: Upload APK as an artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: downloaded-apk
+          path: ./downloads/
